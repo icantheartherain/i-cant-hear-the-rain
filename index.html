@@ -411,7 +411,8 @@
       timer=setTimeout(function(){if(alive)scene();else timer=null},t+rnd(4500,7000))}
     var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(still)return;
-    new IntersectionObserver(function(e){alive=e[0].isIntersecting;if(alive&&!timer)scene()}).observe(document.getElementById('story'));
+    var firstAt=Date.now()+5000;
+    new IntersectionObserver(function(e){alive=e[0].isIntersecting;if(alive&&!timer)timer=setTimeout(function(){if(alive)scene();else timer=null},Math.max(0,firstAt-Date.now()))}).observe(document.getElementById('story'));
   })();
   </script>
 </body>
