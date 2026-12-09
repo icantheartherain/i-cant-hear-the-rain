@@ -363,8 +363,8 @@
     function play(list,dog,size,t0,pace,hold,fade){list.forEach(function(p,i){
       var at=t0+i*pace*rnd(.8,1.2),h=p.tag==='heart'?hold*3.2:p.tag==='roll'?hold*1.3:hold,f=p.tag==='heart'?fade*2.2:fade;
       if(p.tag==='mark'){(function(at){h=function(){return Math.max(1500,markUntil-at+rnd(-500,500))}})(at);f=4200}else h+=rnd(-300,300);
-      drop(p,dog,SZ,at,h,f)});return t0+list.length*pace}
-    var markUntil=0,SZ=21;
+      drop(p,dog,SZ[dog],at,h,f)});return t0+list.length*pace}
+    var markUntil=0,SZ={levon:19,sadie:21,jake:23}; // paw size by weight: Levon 60 lb, Sadie Ann 80 lb, Jake 105 lb
     // Gabriel's GSJ, traced from his own handwriting. Levon walks the G (Garrett, Gabriel), Sadie Ann the S, Jake the J.
     var GSJ={G:[[800,452],[770,420],[690,425],[600,455],[515,525],[455,615],[430,705],[450,790],[515,870],[600,910],[690,905],[770,860],[825,800],[845,745]],
       bar:[[650,695],[760,693],[885,690]],
@@ -397,7 +397,7 @@
       var sc=Math.min(H*.7/1080,W*.82/585),ox=W/2,oy=H*.52,P=function(q){return [ox+(q[0]-722)*sc,oy+(q[1]-960)*sc]};
       function stroke(pts,from,to){return {lead:curve([from,P(pts[0])],10),line:curve(pts.map(P),8),tail:curve([P(pts[pts.length-1]),to],10)}}
       function walkMark(st,dog,size,t0){
-        var lead=steps(st.lead,30,'run'),body=[],tail=steps(st.tail,30,'run');st.lines.forEach(function(l){body=body.concat(steps(l,21,'mark'))});
+        var lead=steps(st.lead,30,'run'),body=[],tail=steps(st.tail,30,'run');st.lines.forEach(function(l){body=body.concat(steps(l,SZ[dog],'mark'))});
         body.forEach(function(p){p.x+=rnd(-1.5,1.5);p.y+=rnd(-1.5,1.5)});
         var t1=play(lead,dog,size,t0,160,1800,1800);t1=play(body,dog,size,t1,190,0,0);return {end:t1,tail:tail}}
       // order mixed up so you don't see it coming: Jake's J, then half of Levon's G, then Sadie Ann's S, then Levon finishes the G
