@@ -400,13 +400,19 @@
         var lead=steps(st.lead,30,'run'),body=[],tail=steps(st.tail,30,'run');st.lines.forEach(function(l){body=body.concat(steps(l,15,'mark'))});
         body.forEach(function(p){p.x+=rnd(-1.5,1.5);p.y+=rnd(-1.5,1.5)});
         var t1=play(lead,dog,size,t0,160,1800,1800);t1=play(body,dog,size,t1,190,0,0);return {end:t1,tail:tail}}
-      var g=stroke(GSJ.G,[X(-.1),Y(.15)],[0,0]),J=stroke(GSJ.J,[W*.5,-40],[W*rnd(.2,.8),H+40]),S=stroke(GSJ.S,[W+40,Y(.4)],[W+40,Y(.75)]);
-      g.lines=[g.line,curve(GSJ.bar.map(P),8)];g.tail=curve([P(GSJ.bar[2]),[m?-40:W+40,Y(.1)]],10);
-      J.lines=[J.line];S.lines=[S.line];
+      // order mixed up so you don't see it coming: Jake's J, then half of Levon's G, then Sadie Ann's S, then Levon finishes the G
+      var J=stroke(GSJ.J,[W*.5,-40],[W*rnd(.2,.8),H+40]),S=stroke(GSJ.S,[W+40,Y(.4)],[W+40,Y(.75)]);
+      var g1=stroke(GSJ.G.slice(0,8),[X(-.1),Y(.15)],[m?W+40:-40,Y(.62)]),g2=stroke(GSJ.G.slice(7),[m?W+40:-40,Y(.8)],[0,0]);
+      g2.lines=[g2.line,curve(GSJ.bar.map(P),8)];g2.tail=curve([P(GSJ.bar[2]),[m?-40:W+40,Y(.1)]],10);
+      J.lines=[J.line];S.lines=[S.line];g1.lines=[g1.line];
       var start=t+800;markUntil=1e9;
-      var lv=walkMark(g,'levon',27,start);var sd=walkMark(S,'sadie',25,lv.end-1600);var jk=walkMark(J,'jake',29,sd.end-1200);
-      markUntil=jk.end+5200;
-      play(lv.tail,'levon',27,lv.end,150,1600,1600);play(sd.tail,'sadie',25,sd.end,190,1600,1600);play(jk.tail,'jake',29,jk.end,160,1600,1600);
+      var jk=walkMark(J,'jake',29,start);
+      var lv1=walkMark(g1,'levon',27,start+(jk.end-start)*.55);
+      var sd=walkMark(S,'sadie',25,Math.max(jk.end,lv1.end)-600);
+      var lv2=walkMark(g2,'levon',27,sd.end-400);
+      markUntil=lv2.end+5200;
+      play(jk.tail,'jake',29,jk.end,160,1600,1600);play(lv1.tail,'levon',27,lv1.end,150,1600,1600);
+      play(sd.tail,'sadie',25,sd.end,190,1600,1600);play(lv2.tail,'levon',27,lv2.end,150,1600,1600);
       t=markUntil+4200;
       timer=setTimeout(function(){if(alive)scene();else timer=null},t+rnd(4500,7000))}
     var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
